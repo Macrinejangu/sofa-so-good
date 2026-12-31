@@ -322,8 +322,8 @@ export function stepTargetForWeek(week: number): number {
 }
 
 /**
- * Monday of programme week 1. Placeholder until the onboarding screen (S1-01)
- * stores the real date in the profile table. CONFIRM WITH CATE.
+ * Suggested Monday of programme week 1 on the onboarding screen (S1-04). The
+ * app uses the date stored in the profile table, not this constant.
  */
 export const PROGRAMME_START = new Date(2026, 11, 7);
 
