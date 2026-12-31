@@ -2,7 +2,9 @@
 
 ## Sprint 1: 10–16 Dec 2026, "Usable at the gym"
 
-Status: ✅ done · 🔍 built, waiting for testing on the A21s
+Status: ✅ done and merged · 🔍 PR open / waiting for testing on the A21s · ⛔ blocked on Cate
+
+From 1 Jan 2027 a nightly bot builds one story per night in order. Report bugs as GitHub issues labelled `bug`; they jump the queue.
 
 **Sprint goal:** On Saturday 12 Dec, Cate opens the app at the gym, sees today's session and logs every set.
 
@@ -12,9 +14,9 @@ Status: ✅ done · 🔍 built, waiting for testing on the A21s
 | S1-01 🔍 | Database wiring: open SQLite, run Drizzle migrations on launch, seed the profile | Claude | 3 h |
 | S1-02 🔍 | Today screen: today's session, week number, reconditioning banner, step target, start button | Claude | 4 h |
 | S1-03 🔍 | Workout logger: log weight + reps for each set, prefilled from last time, saved instantly, survives closing the app | Claude | 6 h |
-| S1-04 | Onboarding: name, programme start date, savage level → profile table | **Cate** | 4 h |
-| S1-05 | Load-advice badge on each exercise after logging (↑ increase / = hold / ↓ reduce), using `loadAdvice()` | **Cate** | 3 h |
-| S1-06 | Exercise detail sheet: focus, trial load, home alternative | **Cate** | 3 h |
+| S1-04 | Onboarding: name, programme start date, savage level → profile table | Claude (bot) | 4 h |
+| S1-05 | Load-advice badge on each exercise after logging (↑ increase / = hold / ↓ reduce), using `loadAdvice()` | Claude (bot) | 3 h |
+| S1-06 | Exercise detail sheet: focus, trial load, home alternative | Claude (bot) | 3 h |
 | S1-07 | Spike: NativeWind on SDK 58. Adopt it or stay with StyleSheet (decision B4) | Claude | 2 h |
 | S1-08 | Week strip on Today: Mon–Sun with status dots, using `resolveDayStatus()` | Claude | 3 h |
 
@@ -25,18 +27,18 @@ Status: ✅ done · 🔍 built, waiting for testing on the A21s
 - The Today screen shows on the A21s through Expo Go
 - Code is pushed to a private GitHub repo and Claude is told the repo name
 
-**S1-04 Onboarding (Cate)**
+**S1-04 Onboarding**
 - Shown on first launch only, when there's no profile row
 - Fields: display name; programme start date (a Monday; any other date snaps to its Monday); savage level (mild / spicy / savage, default savage)
 - Saves to the `profile` table; the Today screen uses the stored start date instead of `PROGRAMME_START`
 - Where to start: `src/app/` (new route `onboarding.tsx`), `src/db/schema.ts` (`profile`)
 
-**S1-05 Load-advice badge (Cate)**
+**S1-05 Load-advice badge**
 - After the last planned set of an exercise is logged, show ↑ / = / ↓ with a one-line explanation
 - Logic comes from `loadAdvice()` in `src/domain/progression.ts`. No new rules in the UI.
 - Component test for each of the three states
 
-**S1-06 Exercise detail (Cate)**
+**S1-06 Exercise detail**
 - Tap an exercise to open a sheet with its name, focus, trial load and home alternative (when there is one)
 - Data comes from `EXERCISES` in `src/domain/programme.ts`
 
