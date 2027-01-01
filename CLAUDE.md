@@ -19,7 +19,7 @@ Expo SDK 58 · React Native 0.88 · TypeScript · Expo Router (`src/app`) · exp
 1. Read `docs/BACKLOG.md` and pick the first story not marked ✅ or 🔍. Bugs Cate has reported come first.
 2. Branch from `main`: `feat/<story-id>-<short-name>` (or `fix/...`).
 3. Build it with tests and update the story's status in `docs/BACKLOG.md` to 🔍 (built, waiting for phone testing).
-4. Open a PR against `main`. Include what changed, how it was checked, and a **"Test on the A21s"** checklist Cate can follow.
+4. Open a PR against `main`. Include what changed, how it was checked, and a **"Test on the A21s"** checklist Cate can follow. **If `package.json` changed, the checklist must start with `npm install` then `npx expo start --clear`**, otherwise Metro fails with a 500 error on the phone.
 5. One story per PR. Never merge your own PR. Cate merges after testing.
 6. If a story is blocked on Cate (accounts, keys, decisions, gym pin, screenshots), skip it, note why in the backlog, and take the next one.
 
