@@ -3,8 +3,8 @@
 import { and, asc, desc, eq, lt } from 'drizzle-orm';
 import { randomUUID } from 'expo-crypto';
 
-import { PROFILE_DEFAULTS, PROGRAMME_START } from '@/domain/programme';
-import { toDateKey } from '@/domain/dates';
+import type { OnboardingValues } from '@/domain/onboarding';
+import { PROFILE_DEFAULTS } from '@/domain/programme';
 import type { DayPlan } from '@/domain/progression';
 
 import type { DB } from './client';
@@ -21,19 +21,23 @@ export async function getProfile(db: DB): Promise<Profile | undefined> {
 }
 
 /**
- * Creates the single profile row on first launch. Onboarding (S1-04) will
- * replace these defaults with what Cate enters.
+ * Stores what Cate entered on the onboarding screen (S1-04). Creates the
+ * single profile row, or fills in the nameless placeholder that builds
+ * before S1-04 created on launch, keeping its id.
  */
-export async function ensureProfile(db: DB): Promise<Profile> {
+export async function saveOnboarding(db: DB, values: OnboardingValues): Promise<Profile> {
   const existing = await getProfile(db);
-  if (existing) return existing;
-  await db.insert(profile).values({
-    id: randomUUID(),
-    programmeStart: toDateKey(PROGRAMME_START),
-    heightCm: PROFILE_DEFAULTS.heightCm,
-    targetWeightMinKg: PROFILE_DEFAULTS.targetWeightKg.min,
-    targetWeightMaxKg: PROFILE_DEFAULTS.targetWeightKg.max,
-  });
+  if (existing) {
+    await db.update(profile).set(values).where(eq(profile.id, existing.id));
+  } else {
+    await db.insert(profile).values({
+      id: randomUUID(),
+      ...values,
+      heightCm: PROFILE_DEFAULTS.heightCm,
+      targetWeightMinKg: PROFILE_DEFAULTS.targetWeightKg.min,
+      targetWeightMaxKg: PROFILE_DEFAULTS.targetWeightKg.max,
+    });
+  }
   return (await getProfile(db))!;
 }
 
