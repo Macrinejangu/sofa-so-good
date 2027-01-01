@@ -34,12 +34,14 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^14.2.0",
     "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
     "babel-plugin-inline-import": "^3.0.0",
     "drizzle-kit": "^0.31.11",
     "jest": "^30.5.2",
     "jest-expo": "~58.0.16",
+    "test-renderer": "^1.3.4",
     "typescript": "~6.0.3"
   },
   "scripts": {
@@ -56,7 +58,10 @@
   "jest": {
     "preset": "jest-expo",
     "testMatch": [
-      "**/__tests__/**/*.test.ts"
-    ]
+      "**/__tests__/**/*.test.ts?(x)"
+    ],
+    "moduleNameMapper": {
+      "\\.css$": "<rootDir>/jest/style-stub.js"
+    }
   }
 }
