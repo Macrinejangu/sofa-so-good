@@ -7,6 +7,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ExerciseDetailSheet } from '@/components/exercise-detail-sheet';
+import { LoadAdviceBadge } from '@/components/load-advice-badge';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
@@ -24,6 +26,7 @@ import {
 } from '@/db/repo';
 import { fromDateKey } from '@/domain/dates';
 import { parseNumberInput, repsLabel } from '@/domain/format';
+import { adviceForExercise, isWeighted } from '@/domain/load-advice';
 import { BLOCKS, EXERCISES } from '@/domain/programme';
 import { planForDate, type DayPlan } from '@/domain/progression';
 import { useTheme } from '@/hooks/use-theme';
@@ -41,6 +44,7 @@ export default function WorkoutScreen() {
   const [sets, setSets] = useState<Map<SetKey, SetLog>>(new Map());
   const [previous, setPrevious] = useState<Record<string, SetLog[]>>({});
   const [loaded, setLoaded] = useState(false);
+  const [detailId, setDetailId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!plan) return;
@@ -130,16 +134,25 @@ export default function WorkoutScreen() {
               const info = EXERCISES[e.exerciseId];
               const prev = previous[e.exerciseId] ?? [];
               const timed = e.reps.unit === 'seconds';
-              const exerciseDone = Array.from({ length: e.setsThisWeek }, (_, i) =>
+              const exerciseSets = Array.from({ length: e.setsThisWeek }, (_, i) =>
                 sets.get(keyOf(e.exerciseId, i + 1)),
-              ).every((s) => s && isSetLogged(s));
+              );
+              const exerciseDone = exerciseSets.every((s) => s && isSetLogged(s));
+              // Shown once the last planned set has reps (S1-05).
+              const advice = adviceForExercise(e.setsThisWeek, e.reps, exerciseSets);
 
               return (
                 <ThemedView key={e.exerciseId} type="backgroundElement" style={styles.card}>
-                  <View style={styles.cardHeader}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityHint="Shows focus, trial load and home alternative"
+                    onPress={() => setDetailId(e.exerciseId)}
+                    hitSlop={Spacing.two}
+                    style={({ pressed }) => [styles.cardHeader, pressed && styles.pressed]}>
                     <ThemedText style={styles.flex}>{info.name}</ThemedText>
-                    {exerciseDone && <ThemedText>✓</ThemedText>}
-                  </View>
+                    {exerciseDone && <ThemedText>✓ </ThemedText>}
+                    <ThemedText themeColor="textSecondary">ⓘ</ThemedText>
+                  </Pressable>
                   <ThemedText type="small" themeColor="textSecondary">
                     {e.setsThisWeek} × {repsLabel(e.reps)}
                     {prev.length > 0
@@ -171,6 +184,14 @@ export default function WorkoutScreen() {
                       onSave={(w, r) => onSave(e.exerciseId, n, w, r)}
                     />
                   ))}
+
+                  {advice && (
+                    <LoadAdviceBadge
+                      advice={advice}
+                      range={e.reps}
+                      weighted={isWeighted(exerciseSets)}
+                    />
+                  )}
                 </ThemedView>
               );
             })}
@@ -187,6 +208,7 @@ export default function WorkoutScreen() {
           </Pressable>
         </ScrollView>
       </SafeAreaView>
+      <ExerciseDetailSheet exerciseId={detailId} onClose={() => setDetailId(null)} />
     </ThemedView>
   );
 }
