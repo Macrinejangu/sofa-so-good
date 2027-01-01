@@ -16,7 +16,7 @@ From 1 Jan 2027 a nightly bot builds one story per night in order. Report bugs a
 | S1-03 🔍 | Workout logger: log weight + reps for each set, prefilled from last time, saved instantly, survives closing the app | Claude | 6 h |
 | S1-04 🔍 | Onboarding: name, programme start date, savage level → profile table | Claude (bot) | 4 h |
 | S1-05 🔍 | Load-advice badge on each exercise after logging (↑ increase / = hold / ↓ reduce), using `loadAdvice()` | Claude (bot) | 3 h |
-| S1-06 | Exercise detail sheet: focus, trial load, home alternative | Claude (bot) | 3 h |
+| S1-06 🔍 | Exercise detail sheet: focus, trial load, home alternative | Claude (bot) | 3 h |
 | S1-07 | Spike: NativeWind on SDK 58. Adopt it or stay with StyleSheet (decision B4) | Claude | 2 h |
 | S1-08 | Week strip on Today: Mon–Sun with status dots, using `resolveDayStatus()` | Claude | 3 h |
 

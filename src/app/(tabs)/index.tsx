@@ -7,6 +7,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ExerciseDetailSheet } from '@/components/exercise-detail-sheet';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { BottomTabInset, Spacing } from '@/constants/theme';
@@ -26,6 +27,7 @@ export default function TodayScreen() {
 
   const [setsDone, setSetsDone] = useState(0);
   const [finished, setFinished] = useState(false);
+  const [detailId, setDetailId] = useState<string | null>(null);
 
   // Reload progress every time the tab comes back into view.
   useFocusEffect(
@@ -94,13 +96,23 @@ export default function TodayScreen() {
                   {plan.exercises.map((e) => {
                     const info = EXERCISES[e.exerciseId];
                     return (
-                      <ThemedView key={e.exerciseId} type="backgroundElement" style={styles.card}>
-                        <ThemedText>{info.name}</ThemedText>
-                        <ThemedText type="small" themeColor="textSecondary">
-                          {e.setsThisWeek} × {repsLabel(e.reps)}
-                          {info.trialLoad ? `  ·  start: ${info.trialLoad}` : ''}
-                        </ThemedText>
-                      </ThemedView>
+                      <Pressable
+                        key={e.exerciseId}
+                        accessibilityRole="button"
+                        accessibilityHint="Shows focus, trial load and home alternative"
+                        onPress={() => setDetailId(e.exerciseId)}
+                        style={({ pressed }) => pressed && styles.pressed}>
+                        <ThemedView type="backgroundElement" style={styles.card}>
+                          <ThemedView type="backgroundElement" style={styles.cardHeader}>
+                            <ThemedText style={styles.flex}>{info.name}</ThemedText>
+                            <ThemedText themeColor="textSecondary">ⓘ</ThemedText>
+                          </ThemedView>
+                          <ThemedText type="small" themeColor="textSecondary">
+                            {e.setsThisWeek} × {repsLabel(e.reps)}
+                            {info.trialLoad ? `  ·  start: ${info.trialLoad}` : ''}
+                          </ThemedText>
+                        </ThemedView>
+                      </Pressable>
                     );
                   })}
 
@@ -123,6 +135,7 @@ export default function TodayScreen() {
           )}
         </ScrollView>
       </SafeAreaView>
+      <ExerciseDetailSheet exerciseId={detailId} onClose={() => setDetailId(null)} />
     </ThemedView>
   );
 }
@@ -137,6 +150,8 @@ const styles = StyleSheet.create({
   },
   banner: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.half },
   card: { padding: Spacing.three, borderRadius: Spacing.three, gap: Spacing.one },
+  cardHeader: { flexDirection: 'row', alignItems: 'center' },
+  flex: { flex: 1 },
   button: {
     backgroundColor: '#E8572A',
     borderRadius: Spacing.three,

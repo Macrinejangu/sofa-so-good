@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ExerciseDetailSheet } from '@/components/exercise-detail-sheet';
 import { LoadAdviceBadge } from '@/components/load-advice-badge';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
@@ -43,6 +44,7 @@ export default function WorkoutScreen() {
   const [sets, setSets] = useState<Map<SetKey, SetLog>>(new Map());
   const [previous, setPrevious] = useState<Record<string, SetLog[]>>({});
   const [loaded, setLoaded] = useState(false);
+  const [detailId, setDetailId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!plan) return;
@@ -141,10 +143,16 @@ export default function WorkoutScreen() {
 
               return (
                 <ThemedView key={e.exerciseId} type="backgroundElement" style={styles.card}>
-                  <View style={styles.cardHeader}>
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityHint="Shows focus, trial load and home alternative"
+                    onPress={() => setDetailId(e.exerciseId)}
+                    hitSlop={Spacing.two}
+                    style={({ pressed }) => [styles.cardHeader, pressed && styles.pressed]}>
                     <ThemedText style={styles.flex}>{info.name}</ThemedText>
-                    {exerciseDone && <ThemedText>✓</ThemedText>}
-                  </View>
+                    {exerciseDone && <ThemedText>✓ </ThemedText>}
+                    <ThemedText themeColor="textSecondary">ⓘ</ThemedText>
+                  </Pressable>
                   <ThemedText type="small" themeColor="textSecondary">
                     {e.setsThisWeek} × {repsLabel(e.reps)}
                     {prev.length > 0
@@ -200,6 +208,7 @@ export default function WorkoutScreen() {
           </Pressable>
         </ScrollView>
       </SafeAreaView>
+      <ExerciseDetailSheet exerciseId={detailId} onClose={() => setDetailId(null)} />
     </ThemedView>
   );
 }
